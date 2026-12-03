@@ -18,4 +18,7 @@ public interface IEmailEvaluationDatasetRepository
     Task<bool> UpdateAsync(EmailEvaluationDataset entity);
 
     Task<bool> DeleteAsync(long id, DateTime updatedAt, string? updatedBy);
+
+    // Devuelve false si `ids` no es exactamente el conjunto de casos activos del cliente.
+    Task<bool> ReorderAsync(int clientId, IReadOnlyList<long> ids);
 }

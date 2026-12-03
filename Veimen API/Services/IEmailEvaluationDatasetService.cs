@@ -18,4 +18,6 @@ public interface IEmailEvaluationDatasetService
     Task<bool> UpdateAsync(EmailEvaluationDataset entity, string? userEmail);
 
     Task<bool> DeleteAsync(long id, string? userEmail);
+
+    Task<bool> ReorderAsync(int clientId, IReadOnlyList<long> ids);
 }

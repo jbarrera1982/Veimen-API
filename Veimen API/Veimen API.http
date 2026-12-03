@@ -191,7 +191,8 @@ Authorization: Bearer {{login.response.body.$.accessToken}}
 ###
 # EmailEvaluationDataset: listado paginado (requiere permiso email-evaluation.read).
 # client_id opcional (sin él = "Todos" para usuarios sin cliente asociado).
-# scenario y search son opcionales; pageSize máximo 100.
+# scenario y search son opcionales; pageSize máximo 1000 ("Mostrar todos" del listado).
+# Orden: por cliente y luego por el campo order (posición manual).
 
 GET {{Veimen_API_HostAddress}}/api/email-evaluation-dataset?page=1&pageSize=20&client_id=1&scenario=Facturación&search=pendiente
 Authorization: Bearer {{login.response.body.$.accessToken}}
@@ -245,10 +246,25 @@ Content-Type: application/json
 }
 
 ###
-# EmailEvaluationDataset: eliminar por id (borrado lógico: marca deleted = 1)
+# EmailEvaluationDataset: eliminar por id (borrado lógico: marca deleted = 1).
+# Luego renumera el orden (order) de los casos activos del mismo cliente, sin huecos.
 
 DELETE {{Veimen_API_HostAddress}}/api/email-evaluation-dataset/1
 Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+# EmailEvaluationDataset: guardar el orden de los casos de un cliente (requiere email-evaluation.write).
+# ids: todos los casos activos del cliente, en el orden deseado (posición 1..N).
+# Si la lista no coincide exactamente con los casos activos del cliente responde 409.
+
+PUT {{Veimen_API_HostAddress}}/api/email-evaluation-dataset/order
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "clientId": 1,
+  "ids": [3, 1, 2]
+}
 
 ###
 # EmailEvaluationDataset: evaluar un caso por id contra el webhook n8n

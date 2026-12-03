@@ -69,4 +69,9 @@ public class EmailEvaluationDatasetService : IEmailEvaluationDatasetService
     {
         return _repository.DeleteAsync(id, DateTime.UtcNow, userEmail);
     }
+
+    public Task<bool> ReorderAsync(int clientId, IReadOnlyList<long> ids)
+    {
+        return _repository.ReorderAsync(clientId, ids);
+    }
 }

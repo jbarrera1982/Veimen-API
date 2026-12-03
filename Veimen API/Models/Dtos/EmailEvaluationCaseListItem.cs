@@ -16,6 +16,8 @@ public class EmailEvaluationCaseListItem
 
     public int ClientId { get; set; }
 
+    public int Order { get; set; }
+
     public DateTime? CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

@@ -18,7 +18,9 @@ namespace Veimen_API.Controllers;
 [Authorize]
 public class EmailEvaluationDatasetController : ControllerBase
 {
-    private const int MaxPageSize = 100;
+    // Tope alto a propósito: "Mostrar todos" del listado pide todos los casos del cliente
+    // en una página para poder reordenarlos.
+    private const int MaxPageSize = 1000;
 
     private readonly IEmailEvaluationDatasetService _service;
     private readonly IEmailEvaluationService _evaluationService;
@@ -146,6 +148,34 @@ public class EmailEvaluationDatasetController : ControllerBase
         if (!deleted)
         {
             return NotFound();
+        }
+
+        return NoContent();
+    }
+
+    // Guarda el orden manual de los casos activos de un cliente (posiciones 1..N).
+    [HttpPut("order")]
+    [Authorize(Policy = Permissions.EmailEvaluationWrite)]
+    public async Task<IActionResult> Reorder([FromBody] EmailEvaluationReorderRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var clientId = GetAssociatedClientId() ?? request.ClientId;
+        if (clientId <= 0)
+        {
+            return BadRequest("El cliente es obligatorio.");
+        }
+
+        var reordered = await _service.ReorderAsync(clientId, request.Ids);
+        if (!reordered)
+        {
+            return Conflict(new
+            {
+                message = "La lista no coincide con los casos activos del cliente. Recarga el listado.",
+            });
         }
 
         return NoContent();
